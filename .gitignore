@@ -1,0 +1,9 @@
+/build/
+*.jar
+*.class
+.agent-connection.json
+agent-resume.*
+.env
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,10 @@
+AI Agent Connection 0.5.3
+
+1. Install Fabric Loader 0.20.1 or later, Fabric API and the mod JAR for Minecraft 26.4.1. Use Java 25 or later.
+2. Open a copy of the JAR as a ZIP archive and extract the companion folder to a location outside mods. Keep the original JAR in mods.
+3. Install Node.js 22 or later. In your AI client's local MCP settings, create a stdio server named minecraft-builder. Use node as the command and supply these two arguments in order.
+   - The absolute file path to the extracted bridge.mjs
+   - The absolute path to the Minecraft instance folder containing mods and config
+4. Open a private singleplayer world. Keep it unpaused. Ask your agent to check where you are before requesting a build. Press F8 to configure the task panel and previews. If necessary, rebind AI Agent settings under Miscellaneous.
+
+Only connect agents you trust. They can change blocks and capture in-game views. Never share .agent-connection.json. Back up your world first. Undo tracks up to ten batches in memory and cannot undo all side effects. Opening the world to LAN disables the connection. Voice input depends on the AI client.
