@@ -4,20 +4,36 @@ Ask an AI agent to build in your Minecraft world while you play. Point at a moun
 
 **[Download the mod (.jar)](https://github.com/Bin2hellnbak/AI-Agent-Connection/releases/download/v0.5.3/ai-agent-connection-0.5.3.jar)** · [All releases](https://github.com/Bin2hellnbak/AI-Agent-Connection/releases) · [Report an issue](https://github.com/Bin2hellnbak/AI-Agent-Connection/issues)
 
-**Minecraft Java 26.4.1** · Fabric Loader 0.20.1+ · [Fabric API](https://modrinth.com/mod/fabric-api) · Java 25+
-
-You also need [Node.js 22+](https://nodejs.org/) and an AI client that can run a local MCP server over stdio, such as Codex or Claude Code. A browser chat alone can't launch the bridge. Voice control depends on your client.
-
 ## Quick start
 
-1. Put the **JAR** in your modpack's `mods` folder alongside Fabric API. Keep only one copy of the mod.
-2. If your agent can manage local files and settings, paste this into its chat. Otherwise, use the [manual setup](#manual-setup).
+**Using Codex or Claude Code on the same PC as Minecraft?** Paste this into your agent. It can install the mod for you or connect an existing installation.
 
-> Set up AI Agent Connection on this computer. Find the Minecraft instance with the mod JAR in its mods folder. Ask me which one if there are multiple matches. Check the requirements, extract the companion folder outside mods and follow Setup.txt. Configure minecraft-builder for that instance using a stable Node.js installation. Preserve my other MCP settings. Once I've joined a private world, test where and camera without changing any blocks.
+```text
+Set up AI Agent Connection for me using this guide:
+https://github.com/Bin2hellnbak/AI-Agent-Connection/blob/main/SETUP.md
+Run the installer yourself. Only ask which modpack if needed.
+Configure this client and test where and camera without editing my world.
+```
 
-3. Back up your world. Open a **private singleplayer** world, keep it unpaused and ask your agent **“What am I looking at?”** Try your first build in a spare Creative world.
+If you have several packs, add the pack name. Once setup is ready, join a **private singleplayer** world, keep it unpaused and ask **“What am I looking at?”** Back up your world before your first build.
 
-## Manual setup
+**What you need** · Minecraft Java 26.4.1, Fabric Loader 0.20.1+, Java 25+ and a local agent allowed to manage files and run commands. The installer can add the mod and [Fabric API](https://modrinth.com/mod/fabric-api) to compatible CurseForge packs. Windows x64 and ARM64 can get a private copy of Node automatically. Other systems need [Node.js 22+](https://nodejs.org/).
+
+**Which AI works?** [Codex](https://developers.openai.com/codex/mcp) and [Claude Code](https://code.claude.com/docs/en/mcp) support local MCP. A local agent can also configure [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop). Ordinary [ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) and [Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) browser chats can't launch this bridge directly. Your app may ask for permission or a restart. Voice support depends on the client.
+
+### Updating or fixing a connection
+
+Paste this into the same local agent, including after a CurseForge update.
+
+```text
+Update or repair AI Agent Connection using this guide:
+https://github.com/Bin2hellnbak/AI-Agent-Connection/blob/main/SETUP.md
+Use the latest compatible release. Keep my modpack and other settings
+intact and verify the connection without editing blocks.
+```
+
+<details>
+<summary><strong>Prefer manual setup?</strong></summary>
 
 1. Open a **copy** of the mod JAR as a ZIP and extract `companion` somewhere permanent outside `mods`. Leave the original JAR in place. The [same files](companion/) are also in this repository.
 2. In your AI client's local MCP settings, add a stdio server named `minecraft-builder`. Use `node` or the full path to a standalone Node executable. Avoid version-specific paths inside your AI app.
@@ -37,6 +53,7 @@ args = ['C:\MinecraftTools\companion\bridge.mjs', 'C:\Minecraft\Instances\MyModp
 
 If your client cannot find Node, set `command` to the absolute path to your standalone `node.exe`.
 </details>
+</details>
 
 ## What the agent can do
 
@@ -53,6 +70,8 @@ If your client cannot find Node, set `command` to the absolute path to your stan
 **Protect your world.** Only connect agents you trust. They can capture in-game views and edit blocks without survival costs. Never share `.agent-connection.json`. Opening to LAN disables the connection. Undo skips changed blocks and block entities, and cannot reverse effects such as flowing water.
 
 ## Build from source
+
+Run `node --test tests/setup.test.mjs` to check setup and the bridge with temporary fixtures. These tests never open Minecraft.
 
 On Windows, use PowerShell 7 and JDK 25. Launch a Minecraft 26.4.1 instance with Fabric Loader 0.20.1 and Fabric API once to populate the local libraries. Run this from the repository root with your own paths.
 
