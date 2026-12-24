@@ -2,7 +2,9 @@
 
 Ask an AI agent to build in your Minecraft world while you play. Point at a mountain, ask for a giant red dragon, then tell it to turn blue and look your way. Press **F8** to see task progress and enable live camera previews.
 
-**[Download the mod (.jar)](https://github.com/Bin2hellnbak/AI-Agent-Connection/releases/download/v0.5.3/ai-agent-connection-0.5.3.jar)** · [All releases](https://github.com/Bin2hellnbak/AI-Agent-Connection/releases) · [Report an issue](https://github.com/Bin2hellnbak/AI-Agent-Connection/issues)
+**[Download the mod (.jar)](https://github.com/Bin2hellnbak/AI-Agent-Connection/releases/download/v0.5.4/ai-agent-connection-0.5.4.jar)** · [All releases](https://github.com/Bin2hellnbak/AI-Agent-Connection/releases) · [Report an issue](https://github.com/Bin2hellnbak/AI-Agent-Connection/issues)
+
+Builds use vanilla Minecraft blocks. For smoke, ask for a campfire or a signal campfire on hay. The mod adds no custom particles or world effects.
 
 ## Quick start
 

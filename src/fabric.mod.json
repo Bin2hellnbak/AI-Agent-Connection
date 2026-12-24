@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "ai_agent_connection",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "name": "AI Agent Connection",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "agent.Connection","agent.VentSmoke"
+      "agent.Connection"
     ]
   },
   "depends": {

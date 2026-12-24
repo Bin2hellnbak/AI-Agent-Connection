@@ -10,18 +10,21 @@ import { inflateRawSync } from 'node:zlib';
 
 const repo = 'https://github.com/Bin2hellnbak/AI-Agent-Connection';
 const mod = {
-  file: 'ai-agent-connection-0.5.3.jar',
-  hash: '5bb228f664ae592433ea9061d2bf5cdf05c1c0ed5e8c9e406f480ddb911cb35e',
-  url: repo + '/releases/download/v0.5.3/ai-agent-connection-0.5.3.jar'
+  file: 'ai-agent-connection-0.5.4.jar',
+  hash: '0fbce56fa2c66836fba089a45fcdc6a960b1610c81cdb581ab6d95ea8a49ace0',
+  url: repo + '/releases/download/v0.5.4/ai-agent-connection-0.5.4.jar'
 };
 const api = {
   file: 'fabric-api-0.170.1+26.4.1.jar',
   hash: 'f12968c58ba86ada3840f3cab59db7e695974498b7aa85f7b8c759201a1f977b',
   url: 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.170.1+26.4.1/fabric-api-0.170.1+26.4.1.jar'
 };
-const bridgeHash = '8bbc59c113c7e942f52bdad8e08896d9fb00fbccc84f5e3318599e7460a898a8';
-// Same 0.5.3 class files before the portable companion was bundled.
-const unbundled = 'e032e892125900a704d3b2013254650d3492374a8377a10363b8d68132190e94';
+const bridgeHash = 'd55036cc854f807ac322a2a6441f9a23f08b125a059d74b5511bbbc836995451';
+// 0.5.3 with and without its bundled bridge. Never overwrite unknown builds.
+const previous = new Set([
+  '5bb228f664ae592433ea9061d2bf5cdf05c1c0ed5e8c9e406f480ddb911cb35e',
+  'e032e892125900a704d3b2013254650d3492374a8377a10363b8d68132190e94'
+]);
 const server = 'minecraft-builder';
 const sha = data => createHash('sha256').update(data).digest('hex');
 const fail = reason => { throw new Error(reason); };
@@ -36,7 +39,7 @@ const home = homedir();
 const dataDir = process.env.APPDATA || (process.platform === 'darwin'
   ? join(home,'Library','Application Support') : join(home,'.config'));
 const appDir = join(home,'.ai-agent-connection');
-const bridge = join(appDir,'bridge-0.5.3.mjs');
+const bridge = join(appDir,'bridge-0.5.4.mjs');
 
 // Read only the top-level Fabric metadata, even if a launcher renames a mod.
 // No JAR code runs and no archive paths are extracted to disk.
@@ -93,6 +96,7 @@ export function inspect(path) {
     }
   }
   let issue = '';
+  const digest=installed.length===1 ? sha(fs.readFileSync(join(mods,installed[0]))) : null;
   const v = /^fabric-(\d+)\.(\d+)\.(\d+)(?:-|$)/i.exec(loader);
   if (game && game !== '26.4.1') issue = 'Requires Minecraft 26.4.1';
   else if (loader && (!v || (+v[1] === 0 && (+v[2] < 20 || (+v[2] === 20 && +v[3] < 1)))))
@@ -101,9 +105,9 @@ export function inspect(path) {
     issue = 'A required mod is disabled. Check launcher settings first.';
   else if (installed.length > 1 || fabric.length > 1) issue = 'Duplicate mod or Fabric API JARs. Resolve before continuing.';
   else if (badApi) issue = 'Check Fabric API compatibility for Minecraft 26.4.1.';
-  else if (installed.length && ![mod.hash,unbundled].includes(sha(fs.readFileSync(join(mods,installed[0])))))
+  else if (installed.length && digest!==mod.hash && !previous.has(digest))
     issue = 'Different mod version or build. Check the latest setup guide before replacing it.';
-  return {path, name:pack.name || basename(path), game, loader, installed, fabric, issue};
+  return {path, name:pack.name || basename(path), game, loader, installed, fabric, issue, upgrade:previous.has(digest)};
 }
 
 export function discover(roots, singles=[]) {
@@ -242,6 +246,25 @@ function installFile(file,bytes) {
   } finally { fs.rmSync(tmp,{force:true}); }
 }
 
+export function upgradeJar(pack,bytes) {
+  const file=join(pack.path,'mods',pack.installed[0]);
+  const old=fs.readFileSync(file);
+  if (fs.lstatSync(file).isSymbolicLink() || !previous.has(sha(old)) || sha(bytes)!==mod.hash)
+    fail('Unexpected JAR. Upgrade stopped without replacing it.');
+  const backup=join(pack.path,'ai-agent-backups',randomUUID()+'-0.5.3.jar.bak');
+  installFile(backup,old);
+  const target=join(pack.path,'mods',mod.file);
+  if (exists(target) && fs.realpathSync(target)!==fs.realpathSync(file)) fail('New mod already exists. Check for duplicates.');
+  const tmp=file+'.new-'+randomUUID();
+  try {
+    fs.writeFileSync(tmp,bytes,{flag:'wx'});
+    if (sha(fs.readFileSync(file))!==sha(old)) fail('Mod changed during setup.');
+    fs.renameSync(tmp,file);
+    if (file!==target && !exists(target)) fs.renameSync(file,target);
+  } finally { fs.rmSync(tmp,{force:true}); }
+  console.log('Updated to 0.5.4. Previous JAR backed up outside mods in ai-agent-backups.');
+}
+
 export function probe(script,instance,live) {
   const messages=[
     {id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'setup',version:'1'}}},
@@ -270,7 +293,7 @@ export function probe(script,instance,live) {
 async function main() {
   const {values:o}=parseArgs({options:{
     root:{type:'string'},instance:{type:'string'},client:{type:'string'},list:{type:'boolean'},
-    verify:{type:'boolean'},check:{type:'boolean'}
+    verify:{type:'boolean'},check:{type:'boolean'},update:{type:'boolean'}
   }});
   if (Number(process.versions.node.split('.')[0])<22) fail('Use Node.js 22 or newer.');
   const packs=o.instance?[inspect(resolve(o.instance))]:locations(o.root);
@@ -292,12 +315,13 @@ async function main() {
   const old=exists(config)?read(config):'';
   const args=[bridge,instance];
   const next=o.client==='codex'?codexConfig(old,process.execPath,args):claudeConfig(old,process.execPath,args,o.client==='claude-code');
-  const missing=[...(!pack.installed.length?[mod]:[]),...(!pack.fabric.length?[api]:[])];
+  const missing=[...(!pack.installed.length || pack.upgrade?[mod]:[]),...(!pack.fabric.length?[api]:[])];
   const source=fileURLToPath(new URL('./companion/bridge.mjs',import.meta.url));
   const bytes=fs.readFileSync(source);
   if (sha(bytes)!==bridgeHash) fail('Bridge checksum mismatch. Download a fresh copy of the repository.');
   console.log('Instance:',instance,'| Client:',o.client);
-  console.log('Missing files:',missing.map(x=>x.file).join(', ')||'none','| Config:',old===next?'current':'update needed');
+  console.log('Files to install:',missing.map(x=>x.file).join(', ')||'none','| Config:',old===next?'current':'update needed');
+  if (pack.upgrade && !o.update) fail('0.5.3 detected. Close this instance, then repeat with --update to back up and upgrade it.');
   if (o.check) return;
   if (o.verify) {
     if (missing.length || old!==next || !exists(bridge) || sha(fs.readFileSync(bridge))!==bridgeHash)
@@ -309,7 +333,10 @@ async function main() {
   fs.mkdirSync(appDir,{recursive:true,mode:0o700});
   installFile(bridge,bytes);
   console.log(probe(bridge,instance,false));
-  for (const [i,spec] of missing.entries()) installFile(join(instance,'mods',spec.file),downloads[i]);
+  for (const [i,spec] of missing.entries()) {
+    if (spec===mod && pack.upgrade) upgradeJar(pack,downloads[i]);
+    else installFile(join(instance,'mods',spec.file),downloads[i]);
+  }
   const changed=writeConfig(config,old,next);
   if (changed) console.log('Reload the AI client to discover the new tools.');
   if (missing.length) console.log('Launch the updated Minecraft instance before testing.');

@@ -1,7 +1,6 @@
 package agent;
 import net.minecraft.server.level.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
 import net.fabricmc.loader.api.FabricLoader;
@@ -18,7 +17,7 @@ final class ResumeBuild {
     private long job=-1;
     private BlockState parse(ServerLevel l,Map<String,BlockState> states,String b)throws Exception{
         if(!states.containsKey(b)){
-            var state=BlockStateParser.parseForBlock(l.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK),b,false).blockState();
+            var state=Connection.placement(l,b);
             Connection.check(!state.hasBlockEntity(),"No block entities in resume");
             states.put(b,state);
         }

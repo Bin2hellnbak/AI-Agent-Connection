@@ -196,6 +196,13 @@ public class Connection implements ClientModInitializer {
         if(!jobs.isEmpty())startJob(jobs.removeFirst());else showTasks();
     }
     static void check(boolean valid,String msg){if(!valid)throw new IllegalArgumentException(msg);}
+    // Edits may place only registered vanilla blocks. Undo restores the original state.
+    static BlockState placement(ServerLevel world,String input)throws Exception{
+        var blocks=world.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK);
+        var state=BlockStateParser.parseForBlock(blocks,input,false).blockState();
+        check("minecraft".equals(blocks.getKey(state.getBlock()).getNamespace()),"Only minecraft: blocks can be placed");
+        return state;
+    }
     static int number(JsonObject a,String k,int fallback){return a.has(k)?a.get(k).getAsBigDecimal().intValueExact():fallback;}
     static BlockPos pos(JsonElement e){
         var a=e.getAsJsonArray(); check(a.size()==3,"Expected [x,y,z]");
@@ -253,7 +260,7 @@ public class Connection implements ClientModInitializer {
                 }
                 BlockState state=null;
                 if(!scan){
-                    state=BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK),box.get("block").getAsString(),false).blockState();
+                    state=placement(level,box.get("block").getAsString());
                     check(!state.hasBlockEntity()||state.is(Blocks.CAMPFIRE)||state.is(Blocks.SOUL_CAMPFIRE),"Block entities excluded");
                 }
                 var palette=new ArrayList<String>(); var ids=new HashMap<BlockState,Integer>();var data=new ArrayList<Integer>();

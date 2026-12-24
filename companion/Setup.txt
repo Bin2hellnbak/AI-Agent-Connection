@@ -1,4 +1,6 @@
-AI Agent Connection 0.5.3
+AI Agent Connection 0.5.4
+
+For automatic setup or updates, see https://github.com/Bin2hellnbak/AI-Agent-Connection#quick-start
 
 1. Install Fabric Loader 0.20.1 or later, Fabric API and the mod JAR for Minecraft 26.4.1. Use Java 25 or later.
 2. Open a copy of the JAR as a ZIP archive and extract the companion folder to a location outside mods. Keep the original JAR in mods.
